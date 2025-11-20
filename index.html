@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Canvas Pattern</title>
+<style>
+  body{
+    margin:0;
+    background:black;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    font-family:Arial;
+    color:white;
+  }
+  #controls{
+    margin:20px;
+    font-size:18px;
+  }
+  #myCanvas{
+    border:1px solid #222;
+  }
+</style>
+</head>
+
+<body>
+
+<div id="controls">
+  Rotation (rt value): 
+  <input type="number" id="rotInput" value="15" min="1" max="180" step="1">
+  <button onclick="draw()">Update</button>
+</div>
+
+<canvas id="myCanvas" width="650" height="650"></canvas>
+
+<script>
+const canvas = document.getElementById("myCanvas");
+const ctx = canvas.getContext("2d");
+
+// HSV → RGB (like Python's colorsys)
+function hsvToRgb(h, s, v) {
+    let r, g, b;
+    let i = Math.floor(h * 6);
+    let f = h * 6 - i;
+    let p = v * (1 - s);
+    let q = v * (1 - f * s);
+    let t = v * (1 - (1 - f) * s);
+
+    switch (i % 6) {
+        case 0: r = v; g = t; b = p; break;
+        case 1: r = q; g = v; b = p; break;
+        case 2: r = p; g = v; b = t; break;
+        case 3: r = p; g = q; b = v; break;
+        case 4: r = t; g = p; b = v; break;
+        case 5: r = v; g = p; b = q; break;
+    }
+    return `rgb(${r*255}, ${g*255}, ${b*255})`;
+}
+
+// Draw equivalent of turtle loops
+function draw() {
+    const rot = parseFloat(document.getElementById("rotInput").value);
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(330, 330);   // like setpos but centered
+
+    let h = 0;
+
+    for (let i = 0; i < 225; i++) {
+        ctx.strokeStyle = hsvToRgb(h, 1, 1);
+        h += 0.01;
+
+        for (let j = 0; j < 4; j++) {
+            let radius = 30 + j * 4;
+            drawArc(0, 0, radius, 0, -Math.PI/2); // circle(..., -90)
+            forward(300);
+            right(90);
+            drawArc(0, 0, 19, 0, 2*Math.PI);
+        }
+
+        right(rot * Math.PI/180);
+    }
+
+    ctx.restore();
+}
+
+// turtle-like forward
+function forward(dist) {
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(dist, 0);
+    ctx.stroke();
+    ctx.translate(dist, 0);
+}
+
+// turtle-like right turn
+function right(angle) {
+    ctx.rotate(angle);
+}
+
+// draw an arc/circle
+function drawArc(x, y, r, start, end){
+    ctx.beginPath();
+    ctx.arc(x, y, r, start, end);
+    ctx.stroke();
+}
+
+// initial render
+draw();
+</script>
+
+</body>
+</html>
